@@ -6,11 +6,12 @@ const { logger } = require('./Middlewares/logger')
 const { errorhandler } = require('./Middlewares/errorHandler')
 const cors = require('cors')
 const {corsOptions} = require('./config/corsOptions')
-const { error } = require('console')
+const cookieParser = require('cookie-parser')
 
 app.use(logger)
 app.use(cors(corsOptions))
 app.use(express.json())
+app.use(cookieParser())
 app.use('/',express.static(path.join(__dirname,'/public')))
 app.use('/',require('./routes/root'))
 
