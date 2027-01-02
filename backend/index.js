@@ -1,12 +1,17 @@
+require('dotenv').config()
 const express = require('express')
 const app = express()
 const PORT = process.env.PORT || 3500
 const path = require('path')
-const { logger } = require('./Middlewares/logger')
+const { logger , logfile } = require('./Middlewares/logger')
 const { errorhandler } = require('./Middlewares/errorHandler')
 const cors = require('cors')
 const {corsOptions} = require('./config/corsOptions')
 const cookieParser = require('cookie-parser')
+const mongoose = require('mongoose')
+const {connectDB} = require('./config/dbconn')
+
+connectDB()
 
 app.use(logger)
 app.use(cors(corsOptions))
@@ -33,4 +38,12 @@ app.all('/{*splat}',(req,res)=>{
 
 app.use(errorhandler)
 
-app.listen(PORT,()=> console.log(`Listening on port ${PORT} ...`))
+mongoose.connection.once('open',(()=>{
+    console.log('MongoDB has been connected ...')
+    app.listen(PORT,()=> console.log(`Listening on port ${PORT} ...`))
+}))
+
+mongoose.connection.on('Error',((err)=>{
+    console.log(err)
+    logfile(`${err.no}\t${err.code}\t${err.syscall}\t${err.hostname}`,'mongoErrLog.log')
+}))
