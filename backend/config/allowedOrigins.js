@@ -4,4 +4,4 @@ const allowed = [
     'www.sourajittech.com',
 ]
 
-module.exports = { allowed }
+module.exports = allowed 
